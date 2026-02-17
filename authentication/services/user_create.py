@@ -1,7 +1,7 @@
 from authentication.model.user_mod import User
 
 
-def UserCreation(self, data):
+def UserCreation(data):
     try:
         return User.objects.create_user(
             email=data.pop("email"),

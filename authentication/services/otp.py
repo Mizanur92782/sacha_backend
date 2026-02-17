@@ -60,13 +60,13 @@ def save_password_forget_opt(email: str, otp: str) -> None:
     Save password-forget OTP in Redis
     """
     data = {
-        "otp": hash_otp(otp)
+        "otp": HASH_OTP(otp)
     }
 
     cache.set(
         key=f"password_forget:{email}",
         value=json.dumps(data),
-        timeout=OTP_EXPIRE_TIME,
+        timeout=settings.OTP_EXPIRE_TIME,
     )
 
     

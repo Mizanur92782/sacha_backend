@@ -1,17 +1,17 @@
 from rest_framework.decorators import api_view, parser_classes
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
-from drf_yasg.utils import swagger_auto_schema
 
+from authentication.utilities.swg_doc import swagger_documentation
 
-@swagger_auto_schema(
+@swagger_documentation(
     method="get",
-    operation_summary="Tenant Home",
-    operation_description="Health check endpoint for tenant app.",
-    tags=["Tenant"],
-    responses={200: "Tenant app is working"},
+    title="Tenant Home",
+    description="Health check endpoint for tenant app.",
+    
 )
 @api_view(["GET"])
 @parser_classes([MultiPartParser, FormParser])
 def tenant_home(request):
     return Response({"message": "Tenant app is working"})
+

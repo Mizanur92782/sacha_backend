@@ -7,6 +7,8 @@ from authentication.utilities.choices import UserRole
 
 
 
+
+
 #! ==================== customer =================
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile")
@@ -25,3 +27,4 @@ class Profile(models.Model):
     def __str__(self):
         return f"{self.first_name} {self.last_name}"
     
+        

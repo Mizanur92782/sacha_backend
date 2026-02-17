@@ -16,6 +16,8 @@ from authentication.services.user_create import UserCreation
 from authentication.services.profile_create import ProfileCreation
 from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
+from authentication.utilities.choices import UserRole
+from  pro_utilities.custom_responser import custome_success_response
 
 class RegisterRequestView(generics.GenericAPIView):
     serializer_class = RegisterRequestSerializer
@@ -27,12 +29,20 @@ class RegisterRequestView(generics.GenericAPIView):
         operation_description="Validate registration data and send OTP to email.",
         tags=["Authentication"],
         manual_parameters=[
-            openapi.Parameter("role", openapi.IN_FORM, type=openapi.TYPE_STRING, required=False),
+            openapi.Parameter(
+                "role",
+                openapi.IN_FORM,
+                type=openapi.TYPE_STRING,
+                required=True,
+                enum=[choice[0] for choice in UserRole.choices], 
+                default=UserRole.TENANT,
+                description="User role (dropdown)",
+            ),
             openapi.Parameter("first_name", openapi.IN_FORM, type=openapi.TYPE_STRING, required=True),
             openapi.Parameter("last_name", openapi.IN_FORM, type=openapi.TYPE_STRING, required=True),
             openapi.Parameter("email", openapi.IN_FORM, type=openapi.TYPE_STRING, required=True),
             openapi.Parameter("phone_number", openapi.IN_FORM, type=openapi.TYPE_STRING, required=True),
-            openapi.Parameter("name", openapi.IN_FORM, type=openapi.TYPE_STRING, required=True),
+           
             openapi.Parameter("password", openapi.IN_FORM, type=openapi.TYPE_STRING, required=True),
             openapi.Parameter("password2", openapi.IN_FORM, type=openapi.TYPE_STRING, required=True),
         ],
@@ -52,12 +62,22 @@ class RegisterRequestView(generics.GenericAPIView):
             return Response({"error": "User already exists"}, status=status.HTTP_409_CONFLICT)
 
         #!========= Sent OTP
+        #!========= Sent OTP
         try:
             otp = GENERATE_OTP()
-            SAVE_SIGNUP_DATA(email, otp, serializer.validated_data)
+            
+            # Convert PhoneNumber to string for serialization/cache
+            safe_data = serializer.validated_data.copy()
+            if "phone_number" in safe_data:
+                safe_data["phone_number"] = str(safe_data["phone_number"])
+            
+            SAVE_SIGNUP_DATA(email, otp, safe_data)
             SEND_OTP_EMAIL("Short time OTP to Registration at Catestial", email, otp)
-        except Exception :
-            raise Exception("There is a issue in OTP sending")
+
+        except Exception as e:
+            raise Exception("There is an issue in OTP sending: " + str(e))
+
+
 
             
         return Response({"message": f"Short time OTP sent to {email}"}, status=status.HTTP_200_OK)
@@ -98,6 +118,9 @@ class ProfileRegisterVerifyOTPView(generics.GenericAPIView):
 
         # -------------------- Get OTP from cache --------------------
         cached_data = cache.get(f"{task}:{email}")
+        
+        #print_debug_message(f"cached_data: {cached_data}")
+        
         if not cached_data:
             return Response(
                 {"error": "OTP not found or expired"},
@@ -152,9 +175,14 @@ class ProfileRegisterVerifyOTPView(generics.GenericAPIView):
             "user": {
                 "id": created_user.id,
                 "email": created_user.email,
+                
             },
             "profile": {
-                "name": profile.name,
+                "first_name": profile.first_name,
+                "last_name" : profile.last_name, 
+                "phone_number" : str(profile.phone_number)
+                
+                
             },
             "tokens": {
                 "access": str(refresh.access_token),
@@ -162,8 +190,12 @@ class ProfileRegisterVerifyOTPView(generics.GenericAPIView):
             },
         }
 
-        return custom_success_response(
+
+        
+        return custome_success_response(
+            data_title="profile",
             data=response_data,
             message="Profile created successfully",
             status_code=status.HTTP_201_CREATED,
         )
+        
