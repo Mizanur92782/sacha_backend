@@ -6,7 +6,7 @@ services:
   # ----------------------------
   db:
     image: postgres:15 # PostgreSQL Docker image + version
-    container_name: zarbazan_postgres # Fixed container name → debugging সহজ
+    container_name: sacha_postgres # Fixed container name → debugging সহজ
     restart: always # Crash/reboot হলে auto restart
     environment: # Environment variables (from .env)
       POSTGRES_DB: ${POSTGRES_DB} # Database name
@@ -28,7 +28,7 @@ services:
   # ----------------------------
   redis:
     image: redis:7 # Redis Docker image + version
-    container_name: zarbazan_redis # Fixed container name
+    container_name: sacha_redis # Fixed container name
     restart: always # Auto restart on crash
     environment: # Optional environment variable
       REDIS_PASSWORD: ${REDIS_PASSWORD} # Set password from .env (optional)
@@ -48,7 +48,7 @@ services:
   # ----------------------------
   web:
     build: . # Build Docker image from current directory (Dockerfile)
-    container_name: zarbazan_web # Fixed container name
+    container_name: sacha_web # Fixed container name
     command: > # Command to run on container start
       sh -c "python manage.py migrate &&           # Run migrations first
              python manage.py runserver 0.0.0.0:8000"  # Start Django server

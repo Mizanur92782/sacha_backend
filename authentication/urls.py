@@ -7,6 +7,8 @@ from authentication.view.loing_view import MyTokenObtainPairView
 from authentication.view.password_change import ChangePasswordView
 from authentication.view.signup_view import ProfileRegisterVerifyOTPView, RegisterRequestView
 
+
+
 router = DefaultRouter()
 #router.register(r'profile',CustomerProfileViewSet, basename='customer')
 
@@ -35,5 +37,5 @@ urlpatterns = [
     
     #======================== customer profile
      #path('cutomer/', include(router.urls)),
-    
+     
 ]

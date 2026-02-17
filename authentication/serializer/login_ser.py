@@ -21,28 +21,11 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         }
 
         # Check if the user is a superuser
-        if self.user.is_superuser :
-            data["role"] = "superuser"
-        elif self.user.is_staff:
-            data["role"] = "staff"
-        # Otherwise, return customer profile safely
-        elif hasattr(self.user, 'customer'):
-            customer = self.user.customer
-            data["role"] = "customer"
-            data["profile"] = {
-                "id": customer.id,
-                "name": customer.name,
-                "horoscope": customer.horoscope,
-                "profile_image": customer.profile_image.url if customer.profile_image else None,
-                "date_of_birth": customer.date_of_birth,
-                "clock_period": customer.clock_period,
-                "country": customer.country.id if customer.country else None,
-                "city": customer.city.id if customer.city else None,
-                "birth_place": customer.birth_place,
-            }
-        else:
-            # User is not superuser but also has no customer
-            data["profile"] = None
+        data["profile"] = {
+            "first_name": self.user.profile.first_name,
+            "last_name": self.user.profile.last_name,
+            "phone_number": str(self.user.profile.phone_number),
+        }
 
         return data
         
