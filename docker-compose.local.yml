@@ -1,0 +1,79 @@
+#version: '3.9'                                      # Docker Compose file version → syntax/features decide করে
+
+services:
+  # ----------------------------
+  # PostgreSQL service
+  # ----------------------------
+  db:
+    image: postgres:15 # PostgreSQL Docker image + version
+    container_name: zarbazan_postgres # Fixed container name → debugging সহজ
+    restart: always # Crash/reboot হলে auto restart
+    environment: # Environment variables (from .env)
+      POSTGRES_DB: ${POSTGRES_DB} # Database name
+      POSTGRES_USER: ${POSTGRES_USER} # Database user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD} # Database password
+    ports:
+      - "5432:5432" # Host 5432 → Container 5432
+    volumes:
+      - postgres_data:/var/lib/postgresql/data # Persistent storage for DB
+    healthcheck: # Check if PostgreSQL is ready
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s # Run every 10 seconds
+      timeout: 5s # Max wait per check
+      retries: 5 # Retry 5 times before fail
+      start_period: 5s # Wait 5s before first check
+
+  # ----------------------------
+  # Redis service
+  # ----------------------------
+  redis:
+    image: redis:7 # Redis Docker image + version
+    container_name: zarbazan_redis # Fixed container name
+    restart: always # Auto restart on crash
+    environment: # Optional environment variable
+      REDIS_PASSWORD: ${REDIS_PASSWORD} # Set password from .env (optional)
+    ports:
+      - "6379:6379" # Host → container port
+    volumes:
+      - redis_data:/data # Persistent storage for Redis
+    healthcheck: # Check if Redis is ready
+      test: ["CMD", "redis-cli", "ping"] # 'PONG' response expected
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  # ----------------------------
+  # Django project service
+  # ----------------------------
+  web:
+    build: . # Build Docker image from current directory (Dockerfile)
+    container_name: zarbazan_web # Fixed container name
+    command: > # Command to run on container start
+      sh -c "python manage.py migrate &&           # Run migrations first
+             python manage.py runserver 0.0.0.0:8000"  # Start Django server
+    ports:
+      - "8000:8000" # Host 8000 → container 8000
+    env_file:
+      - .env # Load environment variables
+    depends_on: # Wait for services before starting Django
+      db:
+        condition: service_healthy # Wait for PostgreSQL healthy
+      redis:
+        condition: service_healthy # Wait for Redis healthy
+    volumes:
+      - .:/app # Mount project directory inside container
+    restart: always # Auto restart if Django crashes
+    healthcheck: # Check if Django server is running
+      test: ["CMD-SHELL", "curl -f http://localhost:8000 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+# ----------------------------
+# Named volumes
+# ----------------------------
+volumes:
+  postgres_data: # Persistent storage for PostgreSQL
+  redis_data: # Persistent storage for Redis

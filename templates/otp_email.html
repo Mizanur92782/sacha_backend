@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f7f7f7;
+            color: #333;
+        }
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .logo {
+            max-width: 220px;
+            height: auto;
+            margin: 0 auto 12px;
+            display: block;
+        }
+        .title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #1a73e8;
+        }
+        .otp {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1a73e8;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .footer {
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img src="cid:{{ logo_cid }}" alt="Company Logo" class="logo">
+            <div class="title">Your OTP Code</div>
+        </div>
+        <p>Hello,</p>
+        <p>Use the following OTP to complete your verification:</p>
+        <div class="otp">{{ otp }}</div>
+        <p>This OTP will expire in 5 minutes. If you did not request this, please ignore this email.</p>
+        <div class="footer">
+            &copy; {{ year }} Your Company. All rights reserved.
+        </div>
+    </div>
+</body>
+</html>
