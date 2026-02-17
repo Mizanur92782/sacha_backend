@@ -1,6 +1,5 @@
 from authentication.model.user_mod import User
 
-
 def UserCreation(data):
     try:
         return User.objects.create_user(
@@ -9,4 +8,3 @@ def UserCreation(data):
         )
     except Exception as e:
         raise Exception(f"User creation failed: {str(e)}") from e
-        

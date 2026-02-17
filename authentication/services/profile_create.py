@@ -1,7 +1,6 @@
 import traceback
 from authentication.model.profile_mod import Profile
 
-
 def ProfileCreation(data, created_user):
     try:
         # Remove unwanted fields
@@ -20,6 +19,5 @@ def ProfileCreation(data, created_user):
 
     except Exception as e:
         print("Profile Creation Error:")
-        traceback.print_exc()  # Full traceback show করবে
+        traceback.print_exc()
         raise Exception(f"Profile not created: {str(e)}") from e
-        

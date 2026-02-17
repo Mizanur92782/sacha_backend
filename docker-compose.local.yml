@@ -1,10 +1,8 @@
-#version: '3.9'                                      # Docker Compose file version → syntax/features decide করে
+version: "3.9"
 
 services:
-  # ----------------------------
-  # PostgreSQL service
-  # ----------------------------
   db:
+<<<<<<< HEAD
     image: postgres:15 # PostgreSQL Docker image + version
     container_name: sacha_postgres # Fixed container name → debugging সহজ
     restart: always # Crash/reboot হলে auto restart
@@ -12,41 +10,49 @@ services:
       POSTGRES_DB: ${POSTGRES_DB} # Database name
       POSTGRES_USER: ${POSTGRES_USER} # Database user
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD} # Database password
+=======
+    image: postgres:15
+    container_name: sacha_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+>>>>>>> origin/ferdous
     ports:
-      - "5432:5432" # Host 5432 → Container 5432
+      - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data # Persistent storage for DB
-    healthcheck: # Check if PostgreSQL is ready
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
-      interval: 10s # Run every 10 seconds
-      timeout: 5s # Max wait per check
-      retries: 5 # Retry 5 times before fail
-      start_period: 5s # Wait 5s before first check
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
-  # ----------------------------
-  # Redis service
-  # ----------------------------
   redis:
+<<<<<<< HEAD
     image: redis:7 # Redis Docker image + version
     container_name: sacha_redis # Fixed container name
     restart: always # Auto restart on crash
     environment: # Optional environment variable
       REDIS_PASSWORD: ${REDIS_PASSWORD} # Set password from .env (optional)
+=======
+    image: redis:7
+    container_name: sacha_redis
+    restart: unless-stopped
+>>>>>>> origin/ferdous
     ports:
-      - "6379:6379" # Host → container port
+      - "6379:6379"
     volumes:
-      - redis_data:/data # Persistent storage for Redis
-    healthcheck: # Check if Redis is ready
-      test: ["CMD", "redis-cli", "ping"] # 'PONG' response expected
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 10s
       timeout: 5s
-      retries: 5
-      start_period: 5s
+      retries: 10
 
-  # ----------------------------
-  # Django project service
-  # ----------------------------
   web:
+<<<<<<< HEAD
     build: . # Build Docker image from current directory (Dockerfile)
     container_name: sacha_web # Fixed container name
     command: > # Command to run on container start
@@ -54,26 +60,32 @@ services:
              python manage.py runserver 0.0.0.0:8000"  # Start Django server
     ports:
       - "8000:8000" # Host 8000 → container 8000
+=======
+    build: .
+    container_name: sacha_web
+    restart: unless-stopped
+>>>>>>> origin/ferdous
     env_file:
-      - .env # Load environment variables
-    depends_on: # Wait for services before starting Django
-      db:
-        condition: service_healthy # Wait for PostgreSQL healthy
-      redis:
-        condition: service_healthy # Wait for Redis healthy
+      - .env
+    environment:
+      # Docker network এর ভিতরে service name দিয়েই connect হবে
+      DB_HOST: db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_DB: 0
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "8000:8000"
     volumes:
-      - .:/app # Mount project directory inside container
-    restart: always # Auto restart if Django crashes
-    healthcheck: # Check if Django server is running
-      test: ["CMD-SHELL", "curl -f http://localhost:8000 || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 5s
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
-# ----------------------------
-# Named volumes
-# ----------------------------
 volumes:
-  postgres_data: # Persistent storage for PostgreSQL
-  redis_data: # Persistent storage for Redis
+  postgres_data:
+  redis_data:
