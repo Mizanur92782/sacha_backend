@@ -45,13 +45,19 @@ def VERIFY_HASH_OTP(plain_otp: str, hashed_otp: str) -> bool:
 # =====================================================
 def SAVE_SIGNUP_DATA(email: str, otp: str, signup_data: dict) -> None:
     data = signup_data.copy()
+
+    # Convert non-JSON types to string
+    if "phone_number" in data and data["phone_number"] is not None:
+        data["phone_number"] = str(data["phone_number"])
+
     data["otp"] = HASH_OTP(otp)
-    
+
     cache.set(
         key=f"register:{email}",
         value=json.dumps(data),
         timeout=settings.OTP_EXPIRE_TIME,
     )
+
     
     
     
