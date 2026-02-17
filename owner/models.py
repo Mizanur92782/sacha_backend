@@ -1,3 +1,4 @@
-from django.db import models
+# This file exists for Django compatibility.
+# We keep models inside owner/models/ folder and re-export them here.
 
-# Create your models here.
+from .models import *  # noqa
