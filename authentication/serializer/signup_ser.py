@@ -11,7 +11,6 @@ class RegisterRequestSerializer(serializers.Serializer):
     last_name = serializers.CharField(max_length=20)
     email = serializers.EmailField()
     phone_number = PhoneNumberField()
-    name = serializers.CharField(max_length=150)
     password = serializers.CharField(min_length=8, write_only=True)
     password2 = serializers.CharField(min_length=8, write_only=True)
 
@@ -22,8 +21,6 @@ class RegisterRequestSerializer(serializers.Serializer):
         
         if len(attrs["password"]) < 8:
             raise serializers.ValidationError({"password": "Password must be at least 8 characters"}  )
-        if len(attrs["password"]) < 12:
-            raise serializers.ValidationError({"password": "Password must be less than 8 characters"}  )
             
         return attrs
 

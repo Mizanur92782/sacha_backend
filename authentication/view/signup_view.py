@@ -16,6 +16,7 @@ from authentication.services.user_create import UserCreation
 from authentication.services.profile_create import ProfileCreation
 from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
+from authentication.utilities.choices import UserRole
 
 class RegisterRequestView(generics.GenericAPIView):
     serializer_class = RegisterRequestSerializer
@@ -27,12 +28,19 @@ class RegisterRequestView(generics.GenericAPIView):
         operation_description="Validate registration data and send OTP to email.",
         tags=["Authentication"],
         manual_parameters=[
-            openapi.Parameter("role", openapi.IN_FORM, type=openapi.TYPE_STRING, required=False),
+            openapi.Parameter(
+                "role",
+                openapi.IN_FORM,
+                type=openapi.TYPE_STRING,
+                required=False,
+                enum=[choice[0] for choice in UserRole.choices], 
+                default=UserRole.TENANT,
+                description="User role (dropdown)",
+            ),
             openapi.Parameter("first_name", openapi.IN_FORM, type=openapi.TYPE_STRING, required=True),
             openapi.Parameter("last_name", openapi.IN_FORM, type=openapi.TYPE_STRING, required=True),
             openapi.Parameter("email", openapi.IN_FORM, type=openapi.TYPE_STRING, required=True),
             openapi.Parameter("phone_number", openapi.IN_FORM, type=openapi.TYPE_STRING, required=True),
-            openapi.Parameter("name", openapi.IN_FORM, type=openapi.TYPE_STRING, required=True),
             openapi.Parameter("password", openapi.IN_FORM, type=openapi.TYPE_STRING, required=True),
             openapi.Parameter("password2", openapi.IN_FORM, type=openapi.TYPE_STRING, required=True),
         ],
@@ -56,8 +64,9 @@ class RegisterRequestView(generics.GenericAPIView):
             otp = GENERATE_OTP()
             SAVE_SIGNUP_DATA(email, otp, serializer.validated_data)
             SEND_OTP_EMAIL("Short time OTP to Registration at Catestial", email, otp)
-        except Exception :
-            raise Exception("There is a issue in OTP sending")
+        except Exception as e:
+            return Response({"error": str(e)}, status=500)
+
 
             
         return Response({"message": f"Short time OTP sent to {email}"}, status=status.HTTP_200_OK)
@@ -154,7 +163,9 @@ class ProfileRegisterVerifyOTPView(generics.GenericAPIView):
                 "email": created_user.email,
             },
             "profile": {
-                "name": profile.name,
+                "first_name": profile.first_name,
+                "last_name": profile.last_name,
+                "full_name": profile.full_name,
             },
             "tokens": {
                 "access": str(refresh.access_token),
